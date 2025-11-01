@@ -1798,7 +1798,7 @@ func ListStarredRepositories(getClient GetClientFn, t translations.TranslationHe
 				}
 
 				if repo.UpdatedAt != nil {
-					minimalRepo.UpdatedAt = repo.UpdatedAt.Format("2006-01-02T15:04:05Z")
+					minimalRepo.UpdatedAt = repo.UpdatedAt.Format(RFC3339TimeFormat)
 				}
 
 				minimalRepos = append(minimalRepos, minimalRepo)

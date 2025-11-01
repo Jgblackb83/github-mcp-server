@@ -114,10 +114,10 @@ func SearchRepositories(getClient GetClientFn, t translations.TranslationHelperF
 					}
 
 					if repo.UpdatedAt != nil {
-						minimalRepo.UpdatedAt = repo.UpdatedAt.Format("2006-01-02T15:04:05Z")
+						minimalRepo.UpdatedAt = repo.UpdatedAt.Format(RFC3339TimeFormat)
 					}
 					if repo.CreatedAt != nil {
-						minimalRepo.CreatedAt = repo.CreatedAt.Format("2006-01-02T15:04:05Z")
+						minimalRepo.CreatedAt = repo.CreatedAt.Format(RFC3339TimeFormat)
 					}
 					if repo.Topics != nil {
 						minimalRepo.Topics = repo.Topics

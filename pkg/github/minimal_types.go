@@ -2,6 +2,10 @@ package github
 
 import "github.com/google/go-github/v74/github"
 
+// RFC3339TimeFormat is the time format used for timestamp serialization
+// Using a constant improves performance by avoiding repeated string allocations
+const RFC3339TimeFormat = "2006-01-02T15:04:05Z"
+
 // MinimalUser is the output type for user and organization search results.
 type MinimalUser struct {
 	Login      string       `json:"login"`
@@ -187,7 +191,7 @@ func convertToMinimalCommit(commit *github.RepositoryCommit, includeDiffs bool) 
 				Email: commit.Commit.Author.GetEmail(),
 			}
 			if commit.Commit.Author.Date != nil {
-				minimalCommit.Commit.Author.Date = commit.Commit.Author.Date.Format("2006-01-02T15:04:05Z")
+				minimalCommit.Commit.Author.Date = commit.Commit.Author.Date.Format(RFC3339TimeFormat)
 			}
 		}
 
@@ -197,7 +201,7 @@ func convertToMinimalCommit(commit *github.RepositoryCommit, includeDiffs bool) 
 				Email: commit.Commit.Committer.GetEmail(),
 			}
 			if commit.Commit.Committer.Date != nil {
-				minimalCommit.Commit.Committer.Date = commit.Commit.Committer.Date.Format("2006-01-02T15:04:05Z")
+				minimalCommit.Commit.Committer.Date = commit.Commit.Committer.Date.Format(RFC3339TimeFormat)
 			}
 		}
 	}
