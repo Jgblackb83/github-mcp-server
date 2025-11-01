@@ -7,24 +7,63 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"sync"
 
 	"github.com/google/go-github/v74/github"
 	"github.com/mark3labs/mcp-go/mcp"
 )
 
+// filterRegexCache caches compiled regex patterns for filter matching
+// to avoid repeated compilation overhead
+var (
+	filterRegexCache      = make(map[string]*regexp.Regexp)
+	filterRegexCacheMutex sync.RWMutex
+)
+
+// getOrCompileFilterRegex retrieves a compiled regex from cache or compiles and caches it
+func getOrCompileFilterRegex(pattern string) (*regexp.Regexp, error) {
+	// Try read lock first for cache hit
+	filterRegexCacheMutex.RLock()
+	re, exists := filterRegexCache[pattern]
+	filterRegexCacheMutex.RUnlock()
+	
+	if exists {
+		return re, nil
+	}
+	
+	// Cache miss, compile the pattern
+	compiled, err := regexp.Compile(pattern)
+	if err != nil {
+		return nil, err
+	}
+	
+	// Store in cache with write lock
+	filterRegexCacheMutex.Lock()
+	filterRegexCache[pattern] = compiled
+	filterRegexCacheMutex.Unlock()
+	
+	return compiled, nil
+}
+
 func hasFilter(query, filterType string) bool {
 	// Match filter at start of string, after whitespace, or after non-word characters like '('
 	pattern := fmt.Sprintf(`(^|\s|\W)%s:\S+`, regexp.QuoteMeta(filterType))
-	matched, _ := regexp.MatchString(pattern, query)
-	return matched
+	re, err := getOrCompileFilterRegex(pattern)
+	if err != nil {
+		return false
+	}
+	return re.MatchString(query)
 }
 
 func hasSpecificFilter(query, filterType, filterValue string) bool {
 	// Match specific filter:value at start, after whitespace, or after non-word characters
 	// End with word boundary, whitespace, or non-word characters like ')'
 	pattern := fmt.Sprintf(`(^|\s|\W)%s:%s($|\s|\W)`, regexp.QuoteMeta(filterType), regexp.QuoteMeta(filterValue))
-	matched, _ := regexp.MatchString(pattern, query)
-	return matched
+	re, err := getOrCompileFilterRegex(pattern)
+	if err != nil {
+		return false
+	}
+	return re.MatchString(query)
 }
 
 func hasRepoFilter(query string) bool {
