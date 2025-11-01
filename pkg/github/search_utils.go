@@ -26,22 +26,22 @@ func getOrCompileFilterRegex(pattern string) (*regexp.Regexp, error) {
 	filterRegexCacheMutex.RLock()
 	re, exists := filterRegexCache[pattern]
 	filterRegexCacheMutex.RUnlock()
-	
+
 	if exists {
 		return re, nil
 	}
-	
+
 	// Cache miss, compile the pattern
 	compiled, err := regexp.Compile(pattern)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	// Store in cache with write lock
 	filterRegexCacheMutex.Lock()
 	filterRegexCache[pattern] = compiled
 	filterRegexCacheMutex.Unlock()
-	
+
 	return compiled, nil
 }
 
